@@ -1,0 +1,32 @@
+# Builds the iPhone 8 / 8 Plus (A11) iOS 16 capture tool in tools/a11/ios-capture.
+name: A11 iOS capture tool
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/a11/ios-capture/**', 'tools/a10/ios-capture/*.m', '.github/workflows/a11-ios-capture.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build
+        working-directory: tools/a11/ios-capture
+        run: |
+          xcodebuild -version
+          brew install --force-bottle ldid
+          sh build.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: a11-ios-capture
+          path: |
+            tools/a11/ios-capture/build/gpu-capture
+            tools/a11/ios-capture/build/SHA256SUMS
+          retention-days: 14
+          if-no-files-found: error

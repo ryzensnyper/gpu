@@ -251,6 +251,10 @@ static void capture(NSString *dir) {
     install_iohooks(); // the AGX driver bundle is loaded now
     id<MTLCommandQueue> q = [dev newCommandQueue];
     NSArray *names = gGrid ? @[ @"grid" ] : @[ @"store_marker", @"store_marker2", @"empty_kernel" ];
+    // GC_KERNEL=NAME captures that kernel first (light mode captures only the first)
+    const char *only = getenv("GC_KERNEL");
+    if (only && !gGrid)
+        names = @[ @(only) ];
     NSMutableArray *keep = [NSMutableArray array];
     needle_t needles[16];
     int nn = 0;
